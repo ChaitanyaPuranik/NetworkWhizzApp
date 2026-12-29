@@ -5,11 +5,16 @@
   plus the database scripts in `backend/supabase/`.
 
 ## Run it (two terminals)
+Virtual Environment `.venv`:
+
+```powershell
+    python -m venv .venv  #setup virtual environment
+    .venv\Scripts\activate #activates virtual environment
+```
 
 Backend, from `backend/`:
 
 ```powershell
-python -m venv .venv
 .venv\Scripts\python -m pip install -r requirements-dev.txt
 .venv\Scripts\python -m uvicorn app.main:app --reload
 ```

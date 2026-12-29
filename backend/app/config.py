@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:8081"
     # Empty turns company search off; the form still has its built-in suggestions.
     logo_dev_secret_key: str = ""
+    # Empty means no web search for events.
+    tavily_api_key: str = ""
 
 
 @lru_cache
