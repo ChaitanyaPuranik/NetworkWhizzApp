@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     logo_dev_secret_key: str = ""
     # Empty means no web search for events.
     tavily_api_key: str = ""
+    # Empty means pages cannot be read into events.
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.5-flash-lite"
 
 
 @lru_cache

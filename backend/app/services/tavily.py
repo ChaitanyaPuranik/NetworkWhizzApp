@@ -9,6 +9,8 @@ import httpx
 from ..recommendation.queries import SearchQuery
 
 SEARCH_URL = "https://api.tavily.com/search"
+EXTRACT_URL = "https://api.tavily.com/extract"
+EXTRACT_BATCH = 20  # Most pages Tavily reads in one request.
 RESULTS_PER_QUERY = 5
 
 log = logging.getLogger("uvicorn.error")
@@ -83,3 +85,40 @@ async def search_all(
     if errors and len(errors) == len(queries):
         raise errors[0]
     return sorted(best.values(), key=lambda r: r.score, reverse=True)
+
+
+async def extract_pages(client: httpx.AsyncClient, key: str, urls: list[str]) -> dict[str, str]:
+    """The full text of each page, by URL. Costs one credit per 5 pages read.
+
+    Pages that could not be read are left out. Raises SearchError if requests failed
+    and nothing at all was read.
+    """
+    if not key:
+        raise SearchError("TAVILY_API_KEY is not set")
+
+    pages: dict[str, str] = {}
+    error = None
+    for start in range(0, len(urls), EXTRACT_BATCH):
+        try:
+            res = await client.post(
+                EXTRACT_URL,
+                json={"urls": urls[start : start + EXTRACT_BATCH], "extract_depth": "basic"},
+                headers={"Authorization": f"Bearer {key}"},
+            )
+            res.raise_for_status()
+            data = res.json()
+            for item in data["results"]:
+                if item.get("raw_content"):
+                    pages[item["url"]] = item["raw_content"]
+            for item in data.get("failed_results", []):
+                log.warning("Tavily could not read %s: %s", item.get("url"), item.get("error"))
+        except httpx.HTTPStatusError as exc:
+            error = SearchError(f"status {exc.response.status_code}")
+        except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            error = SearchError(type(exc).__name__)
+        if error:
+            log.warning("Tavily extract failed: %s", error)
+
+    if error and not pages:
+        raise error
+    return pages
