@@ -1,9 +1,10 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { Text, View } from 'react-native';
 
 import {
   Button,
+  colors,
   ErrorText,
   Field,
   InfoText,
@@ -97,6 +98,13 @@ export default function LoginScreen() {
           New here? Create an account
         </LinkText>
       </View>
+
+      {/* Logo.dev's free plan requires this link on a public page. */}
+      <Text style={{ fontSize: 12, color: colors.muted, textAlign: 'center' }}>
+        <Link href="https://logo.dev" target="_blank">
+          Company search by Logo.dev
+        </Link>
+      </Text>
     </Screen>
   );
 }

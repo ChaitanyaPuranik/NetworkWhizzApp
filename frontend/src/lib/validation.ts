@@ -19,15 +19,3 @@ export function validateNewPassword(password: string, confirm: string): string |
   if (password !== confirm) return 'Passwords do not match.';
   return null;
 }
-
-/** "Google, Scotiabank ,  " -> ["Google", "Scotiabank"] */
-export function parseList(input: string): string[] {
-  return Array.from(
-    new Set(
-      input
-        .split(/[,\n]/)
-        .map((s) => s.trim())
-        .filter(Boolean),
-    ),
-  );
-}

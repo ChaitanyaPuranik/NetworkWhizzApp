@@ -81,6 +81,43 @@ export function Field({ label, hint, style, ...rest }: FieldProps) {
   );
 }
 
+/** Pick one of a few options. Tapping the selected option clears it. */
+export function ChoiceGroup<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: { value: T; label: string }[];
+  value: T | null;
+  onChange: (value: T | null) => void;
+}) {
+  return (
+    <View style={styles.field}>
+      <Text style={styles.label}>{label}</Text>
+      <View style={styles.choices}>
+        {options.map((option) => {
+          const selected = option.value === value;
+          return (
+            <Pressable
+              key={option.value}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(selected ? null : option.value)}
+              style={[styles.choice, selected && styles.choiceSelected]}
+            >
+              <Text style={[styles.choiceText, selected && { color: '#fff' }]}>
+                {option.label}
+              </Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
 export function Button({
   title,
   onPress,
@@ -159,6 +196,16 @@ const styles = StyleSheet.create({
   },
   multiline: { minHeight: 96, textAlignVertical: 'top' },
   hint: { fontSize: 12, color: colors.muted },
+  choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  choice: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 10,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+  },
+  choiceSelected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  choiceText: { fontSize: 14, fontWeight: '600', color: colors.text },
   button: {
     backgroundColor: colors.primary,
     borderRadius: 10,

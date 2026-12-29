@@ -8,6 +8,7 @@ import { normalizeEmail, validateEmail, validateNewPassword } from '@/lib/valida
 
 export default function SignUpScreen() {
   const { signUp } = useAuth();
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -16,14 +17,18 @@ export default function SignUpScreen() {
 
   async function onSubmit() {
     const cleanEmail = normalizeEmail(email);
-    const problem = validateEmail(cleanEmail) ?? validateNewPassword(password, confirm);
+    const cleanName = fullName.trim();
+    const problem =
+      (cleanName ? null : 'Enter your name.') ??
+      validateEmail(cleanEmail) ??
+      validateNewPassword(password, confirm);
     if (problem) {
       setError(problem);
       return;
     }
     setError(null);
     setLoading(true);
-    const { error: authError } = await signUp(cleanEmail, password);
+    const { error: authError } = await signUp(cleanName, cleanEmail, password);
     setLoading(false);
     if (authError) {
       setError(authError);
@@ -40,6 +45,14 @@ export default function SignUpScreen() {
         verify your address.
       </Subtitle>
 
+      <Field
+        label="Full name"
+        value={fullName}
+        onChangeText={setFullName}
+        autoComplete="name"
+        textContentType="name"
+        placeholder="Your name"
+      />
       <Field
         label="Email"
         value={email}
