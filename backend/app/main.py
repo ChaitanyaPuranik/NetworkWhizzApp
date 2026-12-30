@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from .config import get_settings
-from .routers import auth, companies, places, profile
+from .routers import auth, companies, events, places, profile
 from .services.supabase import SupabaseError
 
 
@@ -44,6 +44,7 @@ app.include_router(auth.router)
 app.include_router(profile.router)
 app.include_router(places.router)
 app.include_router(companies.router)
+app.include_router(events.router)
 
 
 @app.get("/health")

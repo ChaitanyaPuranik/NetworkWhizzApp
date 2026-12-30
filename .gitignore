@@ -2,10 +2,10 @@
 .env
 .env*.local
 
-# supabase migrations
-backend/supabase/
-
 node_modules/
 .venv/
 __pycache__/
 .pytest_cache/
+
+# Personal notes, not published yet
+docs/

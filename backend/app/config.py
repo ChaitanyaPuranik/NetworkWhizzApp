@@ -13,6 +13,8 @@ class Settings(BaseSettings):
 
     supabase_url: str
     supabase_publishable_key: str
+    # Lets the backend save events. Bypasses row level security; never expose it.
+    supabase_secret_key: str = ""
     allowed_origins: str = "http://localhost:8081"
     # Empty turns company search off; the form still has its built-in suggestions.
     logo_dev_secret_key: str = ""

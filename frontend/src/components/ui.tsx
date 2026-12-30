@@ -25,9 +25,13 @@ export const colors = {
   success: '#15803d',
 };
 
-export function Screen({ children }: { children: ReactNode }) {
+/** `tabbed`: the tab bar already keeps the content clear of the bottom edge. */
+export function Screen({ children, tabbed }: { children: ReactNode; tabbed?: boolean }) {
   return (
-    <SafeAreaView style={styles.safe}>
+    <SafeAreaView
+      style={styles.safe}
+      edges={tabbed ? ['top', 'left', 'right'] : ['top', 'left', 'right', 'bottom']}
+    >
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

@@ -1,32 +1,20 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 
 import { Button, Screen, Subtitle, Title } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
 
-/** Home (`/`): a simple launcher with buttons to the other pages. */
+/** Home (`/`): the way in. Signed-in users go straight to their events. */
 export default function HomeScreen() {
-  const { status, user, signOut } = useAuth();
-  const signedIn = status === 'signedIn';
+  const { status } = useAuth();
+
+  if (status === 'signedIn') return <Redirect href="/dashboard" />;
 
   return (
     <Screen>
       <Title>NetworkWhizzApp</Title>
-      <Subtitle>
-        {signedIn ? `Signed in as ${user?.email}` : 'You are not signed in.'}
-      </Subtitle>
-
-      {signedIn ? (
-        <>
-          <Button title="Dashboard" onPress={() => router.push('/dashboard')} />
-          <Button title="Profile" onPress={() => router.push('/profile')} />
-          <Button title="Sign out" variant="secondary" onPress={signOut} />
-        </>
-      ) : (
-        <>
-          <Button title="Log in" onPress={() => router.push('/login')} />
-          <Button title="Sign up" variant="secondary" onPress={() => router.push('/signup')} />
-        </>
-      )}
+      <Subtitle>Find networking events that match your career.</Subtitle>
+      <Button title="Log in" onPress={() => router.push('/login')} />
+      <Button title="Sign up" variant="secondary" onPress={() => router.push('/signup')} />
     </Screen>
   );
 }

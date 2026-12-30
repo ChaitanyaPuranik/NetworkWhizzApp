@@ -164,3 +164,26 @@ def test_company_search(api, monkeypatch):
     res = api.client.get("/companies/search?q=hat", headers={"Authorization": "Bearer t"})
     assert res.json() == [{"name": "Hatch", "domain": "hatch.com"}]
     assert sent[0].headers["Authorization"] == "Bearer sk_test"
+
+
+def test_events_are_the_users_own_and_still_open(api):
+    saved = {
+        "id": 1,
+        "name": "Meetup",
+        "start_date": "2030-01-02",
+        "location": "Toronto",
+        "url": "https://x.test",
+        "apply_deadline": None,
+    }
+    api.reply = lambda r: httpx.Response(
+        200, json=USER if r.url.path == "/auth/v1/user" else [saved]
+    )
+
+    assert api.client.get("/events").status_code == 401
+    res = api.client.get("/events", headers={"Authorization": "Bearer tok"})
+
+    assert res.json() == [saved]
+    sent = api.calls[-1]
+    assert sent.url.params["user_id"] == "eq.u1"
+    assert sent.url.params["expires_on"].startswith("gte.")
+    assert sent.headers["authorization"] == "Bearer tok"

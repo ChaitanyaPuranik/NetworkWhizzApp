@@ -17,6 +17,20 @@ def get_supabase(request: Request) -> Supabase:
 
 SupabaseDep = Annotated[Supabase, Depends(get_supabase)]
 
+
+def get_admin(request: Request) -> Supabase:
+    """Database access that ignores row level security, for what users may not write.
+
+    Every call made with it must filter by the signed-in user's id.
+    """
+    settings = get_settings()
+    if not settings.supabase_secret_key:
+        raise HTTPException(503, "Event search is not set up: SUPABASE_SECRET_KEY is missing.")
+    return Supabase(request.app.state.http, settings.supabase_url, settings.supabase_secret_key)
+
+
+AdminDep = Annotated[Supabase, Depends(get_admin)]
+
 bearer = HTTPBearer(auto_error=False)
 
 

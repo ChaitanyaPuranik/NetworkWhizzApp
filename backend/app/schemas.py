@@ -1,3 +1,4 @@
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
@@ -86,3 +87,19 @@ class ProfileUpdate(Profile):
     topics: list[str] = Field(default=[], max_length=MAX_TOPICS)
     interested_companies: list[str] = Field(min_length=MIN_TARGETS, max_length=MAX_TARGETS)
     interested_job_titles: list[str] = Field(min_length=MIN_TARGETS, max_length=MAX_TARGETS)
+
+
+class SavedEvent(BaseModel):
+    """An event as the app shows it."""
+
+    id: int
+    name: str
+    start_date: date
+    location: str
+    url: str
+    apply_deadline: date | None = None
+
+
+class RefreshResult(BaseModel):
+    found: int
+    added: int

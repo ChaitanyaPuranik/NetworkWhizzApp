@@ -55,7 +55,7 @@ const EMPTY = {
 };
 
 export default function ProfileScreen() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const userId = user?.id;
   const [form, setForm] = useState(EMPTY);
   const [country, setCountry] = useState('');
@@ -155,7 +155,7 @@ export default function ProfileScreen() {
 
   if (loadState !== 'ready') {
     return (
-      <Screen>
+      <Screen tabbed>
         <Title>Your profile</Title>
         {loadState === 'loading' ? (
           <ActivityIndicator size="large" color={colors.primary} />
@@ -165,17 +165,13 @@ export default function ProfileScreen() {
             <Button title="Try again" onPress={load} />
           </>
         )}
-        <Button
-          title="Go to dashboard"
-          variant="secondary"
-          onPress={() => router.replace('/dashboard')}
-        />
+        <Button title="Sign out" variant="secondary" onPress={signOut} />
       </Screen>
     );
   }
 
   return (
-    <Screen>
+    <Screen tabbed>
       <Title>Your profile</Title>
       <Subtitle>We use this to find and rank networking events for you.</Subtitle>
 
@@ -245,12 +241,7 @@ export default function ProfileScreen() {
 
       <ErrorText>{error}</ErrorText>
       <Button title="Save profile" onPress={onSave} loading={saving} />
-      <Button
-        title="Go to dashboard"
-        variant="secondary"
-        onPress={() => router.replace('/dashboard')}
-        disabled={saving}
-      />
+      <Button title="Sign out" variant="secondary" onPress={signOut} disabled={saving} />
     </Screen>
   );
 }

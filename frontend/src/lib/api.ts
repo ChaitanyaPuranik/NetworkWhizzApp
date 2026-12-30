@@ -17,10 +17,15 @@ export class ApiError extends Error {
 /** One request to the FastAPI backend. */
 export async function api<T>(
   path: string,
-  { method = 'GET', body, token }: { method?: string; body?: unknown; token?: string } = {},
+  {
+    method = 'GET',
+    body,
+    token,
+    timeoutMs = 15000,
+  }: { method?: string; body?: unknown; token?: string; timeoutMs?: number } = {},
 ): Promise<T> {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
   let res: Response;
   try {
     res = await fetch(`${API_URL}${path}`, {

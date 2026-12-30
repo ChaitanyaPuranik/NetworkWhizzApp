@@ -77,7 +77,7 @@ def _words(value: str) -> set[str]:
     return set(re.findall(r"\w+", value.casefold()))
 
 
-def _same_event(a: Event, b: Event) -> bool:
+def same_event(a: Event, b: Event) -> bool:
     """Same day, matching place and matching name.
 
     Deliberately strict: showing an event twice is better than hiding a different one.
@@ -100,6 +100,6 @@ def dedupe(events: list[Event]) -> list[Event]:
     for event in sorted(
         events, key=lambda e: (e.applyDeadline is None, -len(e.location), -len(e.name), e.url)
     ):
-        if not any(_same_event(event, other) for other in unique):
+        if not any(same_event(event, other) for other in unique):
             unique.append(event)
     return sorted(unique, key=lambda e: (e.startDate, e.name))
